@@ -324,6 +324,81 @@ button:hover,.psr-support a:hover,.schedule-link-btn a:hover {
     font-family: 'Orbitron', sans-serif !important;
   }
 </style>
+   <style id="psr-two-clocks">
+  .psr-clock-heading {
+    font-size: 1.35rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  .psr-clock-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+
+  .psr-clock-card {
+    padding: 10px 28px 24px;
+    text-align: center;
+  }
+
+  .psr-clock-card + .psr-clock-card {
+    border-left: 1px solid rgba(255,255,255,0.22);
+  }
+
+  .psr-clock-label {
+    color: rgba(255,255,255,0.72);
+    font-size: 0.95rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+  }
+
+  .psr-clock-time {
+    color: #ffffff;
+    font-size: clamp(3.4rem, 8vw, 6.2rem);
+    font-weight: 900;
+    line-height: 1.05;
+    margin: 18px 0 8px;
+  }
+
+  .psr-clock-seconds {
+    color: rgba(255,255,255,0.65);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    margin-bottom: 16px;
+  }
+
+  .psr-clock-type {
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    margin-top: 20px;
+  }
+
+  .psr-live-panel .psr-live {
+    margin-top: 28px;
+  }
+
+  @media (max-width: 640px) {
+    .psr-clock-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .psr-clock-card + .psr-clock-card {
+      border-left: 0;
+      border-top: 1px solid rgba(255,255,255,0.22);
+      margin-top: 18px;
+      padding-top: 30px;
+    }
+
+    .psr-clock-time {
+      font-size: clamp(3.6rem, 17vw, 5.4rem);
+    }
+  }
+</style> 
 </head>
 <body>
 <div class="topbar">
@@ -381,12 +456,29 @@ button:hover,.psr-support a:hover,.schedule-link-btn a:hover {
             </div>
             <div class="panel" style="background: transparent; border: none; box-shadow: none; padding: 0;">
                 <div class="psr-live-panel" id="panel">
-                    <div>
-                        <div id="digits">--:--</div>
-                        <div id="seconds">--</div>
-                        <div class="psr-date" id="date"></div>
-                        <div class="psr-live"><span class="live-dot" style="margin-right:8px;"></span> LIVE</div>
-                    </div>
+                    <div class="psr-clock-heading">PSR LIVE TIME</div>
+
+<div class="psr-clock-grid">
+    <div class="psr-clock-card">
+        <div class="psr-clock-label">LONDON</div>
+        <div class="psr-clock-time" id="london-digits">--:--</div>
+        <div class="psr-clock-seconds" id="london-seconds">SECONDS --</div>
+        <div class="psr-date" id="london-date"></div>
+        <div class="psr-clock-type">STATION TIME</div>
+    </div>
+
+    <div class="psr-clock-card">
+        <div class="psr-clock-label">YOUR TIME</div>
+        <div class="psr-clock-time" id="local-digits">--:--</div>
+        <div class="psr-clock-seconds" id="local-seconds">SECONDS --</div>
+        <div class="psr-date" id="local-date"></div>
+        <div class="psr-clock-type">LOCAL TIME</div>
+    </div>
+</div>
+
+<div class="psr-live">
+    <span class="live-dot" style="margin-right:8px;"></span> LIVE
+</div>
                     <div class="psr-world">
                         <h3>🌍 Sign The Guest Book, Join Our Family of Listeners Listed Below & Get a Shout Out On Our Facebook Page</h3>
                         <div class="psr-form">
@@ -952,10 +1044,91 @@ async function sendMessage() {
   }
 }
 function escapeHTML(value) { return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;"); }
-const digits = document.getElementById('digits'); const seconds = document.getElementById('seconds'); const dateEl = document.getElementById('date'); const panel = document.getElementById('panel');
-function pad(n) { return String(n).padStart(2, "0"); }
-function updateClock() { const now = new Date(); digits.textContent = pad(now.getHours()) + ":" + pad(now.getMinutes()); seconds.textContent = pad(now.getSeconds()); dateEl.textContent = now.toDateString(); }
-setInterval(updateClock, 1000); updateClock();
+const londonDigits = document.getElementById('london-digits');
+const londonSeconds = document.getElementById('london-seconds');
+const londonDate = document.getElementById('london-date');
+const localDigits = document.getElementById('local-digits');
+const localSeconds = document.getElementById('local-seconds');
+const localDate = document.getElementById('local-date');
+const panel = document.getElementById('panel');
+
+const londonTimeFormatter = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/London',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hourCycle: 'h23'
+});
+
+const londonDateFormatter = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/London',
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric'
+});
+
+const localTimeFormatter = new Intl.DateTimeFormat('en-GB', {
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hourCycle: 'h23'
+});
+
+const localDateFormatter = new Intl.DateTimeFormat('en-GB', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric'
+});
+
+function timePart(formatter, date, type) {
+  const part = formatter
+    .formatToParts(date)
+    .find((item) => item.type === type);
+  return part ? part.value : '--';
+}
+
+function updateClock() {
+  const now = new Date();
+
+  if (londonDigits) {
+    londonDigits.textContent =
+      timePart(londonTimeFormatter, now, 'hour') + ':' +
+      timePart(londonTimeFormatter, now, 'minute');
+  }
+
+  if (londonSeconds) {
+    londonSeconds.textContent =
+      'SECONDS ' + timePart(londonTimeFormatter, now, 'second');
+  }
+
+  if (londonDate) {
+    londonDate.textContent = londonDateFormatter.format(now);
+  }
+
+  if (localDigits) {
+    localDigits.textContent =
+      timePart(localTimeFormatter, now, 'hour') + ':' +
+      timePart(localTimeFormatter, now, 'minute');
+  }
+
+  if (localSeconds) {
+    localSeconds.textContent =
+      'SECONDS ' + timePart(localTimeFormatter, now, 'second');
+  }
+
+  if (localDate) {
+    localDate.textContent = localDateFormatter.format(now);
+  }
+
+  if (panel && now.getSeconds() === 0 && typeof flashPanel === 'function') {
+    flashPanel();
+  }
+}
+
+setInterval(updateClock, 1000);
+updateClock();
 function flashPanel() { panel.classList.remove('flash'); void panel.offsetWidth; panel.classList.add('flash'); setTimeout(() => panel.classList.remove('flash'), 1200); }
 const GUEST_API = "https://script.google.com/macros/s/AKfycbwjgiFCMzDHYdbTUUtmkSdML5oXDIL1zmH5oOQ-g2s49FO2-U-LRs7fGja76dfy7yli_Q/exec";
 let listeners = []; let index = 0;
