@@ -1575,34 +1575,61 @@ updateDJ(); loadSchedule();
   var artistEl = document.getElementById('footer-artist');
   if (!coverImg || !showEl || !trackEl || !artistEl) return;
 
+  function norm(value) {
+    return String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+  function matchShow(data) {
+    if (typeof scheduleData === 'undefined' || !Array.isArray(scheduleData)) return null;
+    var artist = norm(data.artist);
+    var title = norm(data.title);
+    var best = null;
+    var bestScore = 0;
+    scheduleData.forEach(function (show) {
+      var showName = norm(show.Show);
+      var host = norm(show.Host);
+      var score = 0;
+      if (title && showName && (title === showName || title.includes(showName) || showName.includes(title))) score += 4;
+      if (artist && host && (artist === host || artist.includes(host) || host.includes(artist))) score += 4;
+      if (title && host && title.includes(host)) score += 2;
+      if (artist && showName && artist.includes(showName)) score += 2;
+      if (score > bestScore) { bestScore = score; best = show; }
+    });
+    return bestScore >= 4 ? best : null;
+  }
   async function updateFooterNowPlaying() {
-    var live = (typeof getLiveShow === 'function') ? getLiveShow() : null;
-    if (live) {
-      showEl.textContent = live.Show || 'PSR LIVE';
-      if (timeEl) timeEl.textContent = (live.Start || '') + ' - ' + (live.End || '') + ' UK';
-      artistEl.textContent = live.Host || 'Prodigal Sun Radio';
-    }
     try {
       var res = await fetch('https://api.radioking.io/widget/radio/the-channel-x/track/current', { cache: 'no-store' });
       if (!res.ok) throw new Error('RadioKing unavailable');
       var data = await res.json();
+      var live = matchShow(data) || ((typeof getLiveShow === 'function') ? getLiveShow() : null);
       coverImg.src = data.cover || 'https://i.imgur.com/QPevqGi.png';
+      if (live) {
+        showEl.textContent = live.Show || 'PSR LIVE';
+        if (timeEl) timeEl.textContent = (live.Start || '') + ' - ' + (live.End || '') + ' UK';
+        artistEl.textContent = live.Host || data.artist || 'Prodigal Sun Radio';
+      } else {
+        showEl.textContent = data.title || 'PSR LIVE';
+        if (timeEl) timeEl.textContent = '';
+        artistEl.textContent = data.artist || 'Prodigal Sun Radio';
+      }
       var title = (data.title || '').trim();
-      var showName = live && live.Show ? live.Show.trim().toLowerCase() : '';
-      if (title && title.toLowerCase() !== showName) {
+      var showName = live && live.Show ? norm(live.Show) : '';
+      if (title && norm(title) !== showName && !showName.includes(norm(title)) && !norm(title).includes(showName)) {
         trackEl.textContent = title;
         trackEl.style.display = '';
       } else {
         trackEl.textContent = '';
         trackEl.style.display = 'none';
       }
-      if (!live) artistEl.textContent = data.artist || 'Prodigal Sun Radio';
     } catch (e) {
       trackEl.textContent = 'Live';
+      trackEl.style.display = '';
     }
   }
 
   updateFooterNowPlaying();
+  setTimeout(updateFooterNowPlaying, 3000);
+  setTimeout(updateFooterNowPlaying, 8000);
   setInterval(updateFooterNowPlaying, 30000);
 })();
 </script>
