@@ -1590,7 +1590,15 @@ updateDJ(); loadSchedule();
       if (!res.ok) throw new Error('RadioKing unavailable');
       var data = await res.json();
       coverImg.src = data.cover || 'https://i.imgur.com/QPevqGi.png';
-      trackEl.textContent = data.title || 'Live';
+      var title = (data.title || '').trim();
+      var showName = live && live.Show ? live.Show.trim().toLowerCase() : '';
+      if (title && title.toLowerCase() !== showName) {
+        trackEl.textContent = title;
+        trackEl.style.display = '';
+      } else {
+        trackEl.textContent = '';
+        trackEl.style.display = 'none';
+      }
       if (!live) artistEl.textContent = data.artist || 'Prodigal Sun Radio';
     } catch (e) {
       trackEl.textContent = 'Live';
