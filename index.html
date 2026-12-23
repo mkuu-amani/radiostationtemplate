@@ -301,18 +301,11 @@ button:hover,.psr-support a:hover,.schedule-link-btn a:hover {
 
 </head>
 <body>
-<video id="bgVideo" autoplay muted loop playsinline>
-    <source src="https://video.wixstatic.com/video/4657a4_aaaaed5a8c4a4ada90f76bf1ae6ce200/720p/mp4/file.mp4">
-</video>
-<div class="overlay"></div>
 <div class="topbar">
     <div><span class="live-dot"></span> PSR LIVE BROADCAST</div>
     <div>PRODIGALSUNRADIO.COM</div>
 </div>
 <div class="container">
-    <div class="pulsating-banner">
-        <img src="https://static.wixstatic.com/media/4657a4_ec25b8508b3144d7b60f269f9af095df~mv2.png" alt="Prodigal Sun Radio Banner">
-    </div>
     <div class="app">
         <div class="header">
             <h1>PRODIGAL SUN RADIO</h1>
@@ -320,10 +313,6 @@ button:hover,.psr-support a:hover,.schedule-link-btn a:hover {
         </div>
         <div class="console">
             <div class="panel video-panel">
-                <video class="panel-video" autoplay muted loop playsinline>
-                    <source src="https://video.wixstatic.com/video/4657a4_6eda907b96f946c5a7d5d65d21e9c679/1080p/mp4/file.mp4">
-                </video>
-                <div class="panel-overlay"></div>
                 <div class="panel-content">
                     <div class="now-playing">
                         <img id="cover" src="https://i.imgur.com/QPevqGi.png" alt="Currently playing artwork">
@@ -357,10 +346,6 @@ button:hover,.psr-support a:hover,.schedule-link-btn a:hover {
                 </div>
             </div>
             <div class="panel video-panel message-panel">
-                <video class="panel-video" autoplay muted loop playsinline>
-                    <source src="https://video.wixstatic.com/video/4657a4_ed23124ce0fe4a389be438464a925a0c/720p/mp4/file.mp4">
-                </video>
-                <div class="panel-overlay"></div>
                 <div class="panel-content">
                     <h3>Send Message to Studio</h3>
                     <input id="name" placeholder="Your Name">
@@ -480,8 +465,6 @@ button:hover,.psr-support a:hover,.schedule-link-btn a:hover {
       titleEl.textContent = 'Live';
     }
   }
-  updateNowPlaying();
-  setInterval(updateNowPlaying, 20000);
 })();
 </script>
 <script>
@@ -640,16 +623,34 @@ async function downloadShare(kind) {
   } catch (e) { setShareNote("Could not save. Right-click the image and choose Save."); }
 }
 async function updateTrack() {
+  const playerArtist = document.getElementById("psr-artist");
+  const playerTitle = document.getElementById("psr-title");
+
   try {
     const response = await fetch(API, { cache: "no-store" });
     const data = await response.json();
+
     lastArtist = data.artist || "Unknown Artist";
     lastTitle = data.title || "Unknown Title";
     lastApiCover = data.cover || DEFAULT_COVER;
-    document.getElementById("track").innerHTML = '<div class="artist">' + escapeHTML(lastArtist) + '</div><div class="title">' + escapeHTML(lastTitle) + '</div>';
-    applyMainCover(); detectDJ(lastArtist);
+
+    document.getElementById("track").innerHTML =
+      '<div class="artist">' + escapeHTML(lastArtist) + '</div>' +
+      '<div class="title">' + escapeHTML(lastTitle) + '</div>';
+
+    if (playerArtist) playerArtist.textContent = lastArtist;
+    if (playerTitle) playerTitle.textContent = lastTitle;
+
+    applyMainCover();
+    detectDJ(lastArtist);
   } catch (error) {
-    document.getElementById("track").innerHTML = '<div class="artist">STREAM OFFLINE</div><div class="title">Please check back shortly</div>';
+    document.getElementById("track").innerHTML =
+      '<div class="artist">STREAM OFFLINE</div>' +
+      '<div class="title">Please check back shortly</div>';
+
+    if (playerArtist) playerArtist.textContent = "PRODIGAL SUN RADIO";
+    if (playerTitle) playerTitle.textContent = "Stream offline";
+
     applyMainCover();
   }
 }
@@ -707,7 +708,7 @@ async function psrAdd() {
   } catch (err) { console.log(err); alert("Submission failed"); }
 }
 async function loadListeners() { try { const res = await fetch(GUEST_API); listeners = await res.json(); } catch (e) {} }
-setInterval(loadListeners, 10000); loadListeners();
+setInterval(loadListeners, 60000); loadListeners();
 function rotate() {
   const box = document.getElementById("psr-display");
   if (!box) return;
@@ -797,7 +798,7 @@ function scrollToLive(){
 function renderScheduleUI(){ renderBar(); renderSchedule(); }
 setInterval(() => { if(activeDay === getTodayName()) renderSchedule(); applyMainCover(); }, 60000);
 updateTrack(); setInterval(updateTrack, 15000);
-updateWorldClocks(); setInterval(updateWorldClocks, 10000);
+updateWorldClocks(); setInterval(updateWorldClocks, 30000);
 updateDJ(); loadSchedule();
 </script>
 </body>
