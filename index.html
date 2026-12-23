@@ -710,9 +710,34 @@ async function loadListeners() { try { const res = await fetch(GUEST_API); liste
 setInterval(loadListeners, 10000); loadListeners();
 function rotate() {
   const box = document.getElementById("psr-display");
-  if (!listeners.length) { box.innerHTML = "Be the first listener to sign!"; return; }
-  let e = listeners[index]; box.innerHTML = `<div>${e.flag} <b>${e.name}</b> listening from ${e.location}</div>`;
-  index++; if (index >= listeners.length) index = 0;
+  if (!box) return;
+
+  if (!Array.isArray(listeners) || !listeners.length) {
+    box.textContent = "Be the first listener to sign!";
+    return;
+  }
+
+  if (index >= listeners.length) index = 0;
+
+  const entry = listeners[index] || {};
+  const flag = String(entry.flag || "🌍").slice(0, 16);
+  const listenerName = String(entry.name || "Listener").slice(0, 60);
+  const location = String(entry.location || "").slice(0, 80);
+
+  const line = document.createElement("div");
+  const name = document.createElement("b");
+  name.textContent = listenerName;
+
+  line.append(
+    document.createTextNode(`${flag} `),
+    name,
+    document.createTextNode(` listening from ${location}`)
+  );
+
+  box.replaceChildren(line);
+
+  index++;
+  if (index >= listeners.length) index = 0;
 }
 rotate(); setInterval(rotate, 15000);
 const SHEET_URL = "https://opensheet.elk.sh/17fzRM4irUYRcemPMpwph_500P3HMWQ1ZzqYpr8DrdQs/Schedule";
