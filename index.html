@@ -472,6 +472,16 @@ button:hover,.psr-support a:hover,.schedule-link-btn a:hover {
   }
 </style>
     <style id="psr-footer-now">
+  .psr-footer-now{margin-top:28px;padding:28px 20px;background:#0a0a0a;border:1px solid #292929;display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;text-align:center;align-items:center}
+  .psr-footer-col{padding:10px 24px}
+  .psr-footer-col+.psr-footer-col{border-left:1px solid rgba(255,255,255,0.18)}
+  .psr-footer-label{color:rgba(255,255,255,0.65);font-size:13px;font-weight:800;letter-spacing:2px;margin-bottom:22px}
+  .psr-footer-big{color:#fff;font-size:clamp(20px,3vw,34px);font-weight:900;line-height:1.25;text-transform:uppercase}
+  .psr-footer-mid{color:#fff;font-size:17px;font-weight:700;line-height:1.6;margin-top:22px}
+  .psr-footer-small{color:rgba(255,255,255,0.72);font-size:14px;font-weight:700;letter-spacing:1px;margin-top:22px}
+  #footer-cover{display:block;width:200px;height:200px;max-width:70vw;margin:0 auto;object-fit:cover;border:2px solid #fff}
+  @media(max-width:760px){.psr-footer-now{grid-template-columns:1fr}.psr-footer-col+.psr-footer-col{border-left:0;border-top:1px solid rgba(255,255,255,0.18);margin-top:22px;padding-top:30px}}
+</style>
 </head>
 <body>
 <div class="topbar">
@@ -1559,7 +1569,6 @@ updateDJ(); loadSchedule();
   header.insertBefore(img, header.firstChild);
 })();
 </script>
-    <script>
 <script>
 (function () {
   var coverImg = document.getElementById('footer-cover');
