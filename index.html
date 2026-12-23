@@ -465,34 +465,103 @@ button:hover,.psr-support a:hover,.schedule-link-btn a:hover {
 </div>
 <script>
 (function() {
+  const STREAM_URL = 'https://listen.radioking.com/radio/443393/stream/497783';
   const audio = document.getElementById('psr-audio');
   const playBtn = document.getElementById('psr-play');
   const vol = document.getElementById('psr-volume');
-  const artistEl = document.getElementById('psr-artist');
   const titleEl = document.getElementById('psr-title');
+
   if (!audio || !playBtn) return;
-  audio.src = 'https://listen.radioking.com/radio/443393/stream/497783';
+
+  audio.preload = 'none';
   audio.volume = 0.7;
-  playBtn.addEventListener('click', () => {
-    if (audio.paused) {
-      audio.play().then(() => playBtn.textContent = '❚❚').catch(() => {});
-    } else {
-      audio.pause();
-      playBtn.textContent = '▶';
-    }
-  });
-  vol.addEventListener('input', () => audio.volume = vol.value / 100);
-  async function updateNowPlaying() {
+
+  let wantsToPlay = false;
+
+  function showPlay() {
+    playBtn.textContent = '▶';
+    playBtn.setAttribute('aria-label', 'Play');
+    playBtn.title = 'Play';
+  }
+
+  function showLoading() {
+    playBtn.textContent = '…';
+    playBtn.setAttribute('aria-label', 'Loading live stream');
+    playBtn.title = 'Loading live stream';
+  }
+
+  function showPause() {
+    playBtn.textContent = '❚❚';
+    playBtn.setAttribute('aria-label', 'Pause');
+    playBtn.title = 'Pause';
+  }
+
+  function stopStream() {
+    wantsToPlay = false;
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+    showPlay();
+  }
+
+  async function startStream() {
+    wantsToPlay = true;
+    showLoading();
+
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+    audio.src = STREAM_URL;
+
     try {
-      const r = await fetch('https://api.radioking.io/widget/radio/the-channel-x/track/current');
-      const d = await r.json();
-      artistEl.textContent = d.artist || 'PRODIGAL SUN RADIO';
-      titleEl.textContent = d.title || 'Live';
-    } catch (e) {
-      artistEl.textContent = 'PRODIGAL SUN RADIO';
-      titleEl.textContent = 'Live';
+      await audio.play();
+      if (wantsToPlay) showPause();
+    } catch (error) {
+      if (!wantsToPlay) return;
+      wantsToPlay = false;
+      showPlay();
+      if (titleEl) {
+        titleEl.textContent = 'Stream unavailable — tap play to retry';
+      }
     }
   }
+
+  playBtn.addEventListener('click', () => {
+    if (wantsToPlay) {
+      stopStream();
+    } else {
+      startStream();
+    }
+  });
+
+  audio.addEventListener('playing', () => {
+    if (wantsToPlay) showPause();
+  });
+
+  audio.addEventListener('waiting', () => {
+    if (wantsToPlay) showLoading();
+  });
+
+  audio.addEventListener('stalled', () => {
+    if (wantsToPlay) showLoading();
+  });
+
+  audio.addEventListener('error', () => {
+    if (!wantsToPlay) return;
+    wantsToPlay = false;
+    showPlay();
+    if (titleEl) {
+      titleEl.textContent = 'Stream unavailable — tap play to retry';
+    }
+  });
+
+  if (vol) {
+    vol.addEventListener('input', () => {
+      audio.volume = vol.value / 100;
+    });
+  }
+
+  showPlay();
 })();
 </script>
 <script>
