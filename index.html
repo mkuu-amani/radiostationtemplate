@@ -410,6 +410,67 @@ button:hover,.psr-support a:hover,.schedule-link-btn a:hover {
     outline-offset: 3px !important;
   }
 </style>
+    <style id="psr-navy-drift-trial">
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    background:
+      radial-gradient(circle at 50% -10%, rgba(20, 70, 160, 0.50), transparent 58%),
+      radial-gradient(circle at 85% 45%, rgba(8, 38, 105, 0.38), transparent 52%),
+      radial-gradient(circle at 12% 85%, rgba(10, 45, 120, 0.32), transparent 55%);
+    animation: psrNavyGlow 45s ease-in-out infinite;
+  }
+
+  body > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .card,
+  .message-panel,
+  .world-clock-panel,
+  #panel {
+    animation: psrPanelNavyDrift 45s ease-in-out infinite;
+  }
+
+  @keyframes psrNavyGlow {
+    0%, 100% {
+      opacity: 0;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes psrPanelNavyDrift {
+    0%, 100% {
+      border-color: rgba(255,255,255,0.16);
+      box-shadow: none;
+    }
+    50% {
+      border-color: rgba(70,130,220,0.45);
+      box-shadow: 0 0 34px rgba(10,45,120,0.28);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body::before,
+    .card,
+    .message-panel,
+    .world-clock-panel,
+    #panel {
+      animation: none !important;
+    }
+
+    body::before {
+      opacity: 0 !important;
+    }
+  }
+</style>
 </head>
 <body>
 <div class="topbar">
