@@ -385,6 +385,9 @@ button:hover,.psr-support a:hover,.schedule-link-btn a:hover {
             <div class="panel" style="background: transparent; border: none; box-shadow: none; padding: 0;">
                 <div class="schedule-section">
                     <h2>PRODIGAL SUN RADIO SCHEDULE</h2>
+                    <div class="subtle" style="text-align:center; margin:-8px 0 16px;">
+  All times UK
+</div>
                     <div id="dayBar" class="day-bar"></div>
                     <div class="schedule-window" id="scheduleWindow"></div>
                 </div>
@@ -743,14 +746,73 @@ function rotate() {
 rotate(); setInterval(rotate, 15000);
 const SHEET_URL = "https://opensheet.elk.sh/17fzRM4irUYRcemPMpwph_500P3HMWQ1ZzqYpr8DrdQs/Schedule";
 let scheduleData = []; let activeDay = null;
-function getTodayName(){ return new Date().toLocaleDateString('en-GB',{weekday:'long'}); }
-function timeToMinutes(t){ const [h,m]=String(t || "00:00").split(':').map(Number); return (h || 0) * 60 + (m || 0); }
-function nowMinutes(){ const d=new Date(); return d.getHours()*60+d.getMinutes(); }
-function isLive(s){
-  if (s.Day !== getTodayName()) return false;
-  const start = timeToMinutes(s.Start); let end = timeToMinutes(s.End); let now = nowMinutes();
-  if (end <= start) end += 24 * 60; if (end > 24 * 60 && now < start) now += 24 * 60;
-  return now >= start && now < end;
+const PSR_DAYS = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday"
+];
+
+function getLondonNowParts() {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/London",
+    weekday: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23"
+  }).formatToParts(new Date());
+
+  const values = Object.fromEntries(
+    parts
+      .filter((part) => part.type !== "literal")
+      .map((part) => [part.type, part.value])
+  );
+
+  return {
+    day: values.weekday,
+    minutes: (Number(values.hour) % 24) * 60 + Number(values.minute)
+  };
+}
+
+function getTodayName() {
+  return getLondonNowParts().day;
+}
+
+function timeToMinutes(t) {
+  const [h, m] = String(t || "00:00").split(":").map(Number);
+  return (h || 0) * 60 + (m || 0);
+}
+
+function nowMinutes() {
+  return getLondonNowParts().minutes;
+}
+
+function isLive(show) {
+  if (!show) return false;
+
+  const london = getLondonNowParts();
+  const todayIndex = PSR_DAYS.indexOf(london.day);
+  const showDayIndex = PSR_DAYS.indexOf(show.Day);
+  if (todayIndex < 0 || showDayIndex < 0) return false;
+
+  const start = timeToMinutes(show.Start);
+  let duration = timeToMinutes(show.End) - start;
+  if (duration <= 0) duration += 24 * 60;
+
+  let elapsed;
+
+  if (showDayIndex === todayIndex) {
+    elapsed = london.minutes - start;
+  } else if (showDayIndex === (todayIndex + 6) % 7) {
+    elapsed = london.minutes + 24 * 60 - start;
+  } else {
+    return false;
+  }
+
+  return elapsed >= 0 && elapsed < duration;
 }
 function getLiveShow(){ return scheduleData.find(isLive) || null; }
 function applyMainCover(){
