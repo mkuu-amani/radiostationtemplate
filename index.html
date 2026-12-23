@@ -472,32 +472,6 @@ button:hover,.psr-support a:hover,.schedule-link-btn a:hover {
   }
 </style>
     <style id="psr-footer-now">
-  .psr-footer-now {
-    margin-top: 28px;
-    padding: 28px 20px;
-    background: #0a0a0a;
-    border: 1px solid #292929;
-    text-align: center;
-  }
-  #footer-cover {
-    display: block;
-    width: 200px;
-    height: 200px;
-    max-width: 70vw;
-    margin: 0 auto;
-    object-fit: cover;
-    border: 2px solid #ffffff;
-  }
-  #footer-info {
-    margin-top: 18px;
-    color: #ffffff;
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    line-height: 1.6;
-    text-transform: uppercase;
-  }
-</style>
 </head>
 <body>
 <div class="topbar">
@@ -635,8 +609,25 @@ button:hover,.psr-support a:hover,.schedule-link-btn a:hover {
 </div>
 
 <div class="psr-footer-now">
-  <img id="footer-cover" src="https://i.imgur.com/QPevqGi.png" alt="Now playing cover art" width="200" height="200">
-  <div id="footer-info">Loading…</div>
+  <div class="psr-footer-col">
+    <div class="psr-footer-label">NOW ON AIR</div>
+    <div id="footer-show" class="psr-footer-big">PSR LIVE</div>
+    <div id="footer-track" class="psr-footer-mid">Loading…</div>
+    <div id="footer-time" class="psr-footer-small"></div>
+  </div>
+
+  <div class="psr-footer-col">
+    <img id="footer-cover" src="https://i.imgur.com/QPevqGi.png" alt="Now playing cover art" width="200" height="200">
+    <div id="footer-artist" class="psr-footer-big" style="margin-top:18px;">PRODIGAL SUN RADIO</div>
+    <div class="psr-footer-small">DJ / Artist</div>
+  </div>
+
+  <div class="psr-footer-col">
+    <div class="psr-footer-label">PSR LIVE</div>
+    <div class="psr-footer-big">WHERE THE MIX<br>NEVER SLEEPS</div>
+    <div class="psr-footer-small">HOUSE | DANCE | REGGAE</div>
+    <div class="psr-footer-mid">prodigalsunradio.com</div>
+  </div>
 </div>
 </div>
 <div class="share-modal" id="shareModal" onclick="if(event.target===this) closeSharePreview()">
@@ -1569,27 +1560,31 @@ updateDJ(); loadSchedule();
 })();
 </script>
     <script>
+<script>
 (function () {
   var coverImg = document.getElementById('footer-cover');
-  var info = document.getElementById('footer-info');
-  if (!coverImg || !info) return;
+  var showEl = document.getElementById('footer-show');
+  var trackEl = document.getElementById('footer-track');
+  var timeEl = document.getElementById('footer-time');
+  var artistEl = document.getElementById('footer-artist');
+  if (!coverImg || !showEl || !trackEl || !artistEl) return;
 
   async function updateFooterNowPlaying() {
+    var live = (typeof getLiveShow === 'function') ? getLiveShow() : null;
+    if (live) {
+      showEl.textContent = live.Show || 'PSR LIVE';
+      if (timeEl) timeEl.textContent = (live.Start || '') + ' - ' + (live.End || '') + ' UK';
+      artistEl.textContent = live.Host || 'Prodigal Sun Radio';
+    }
     try {
       var res = await fetch('https://api.radioking.io/widget/radio/the-channel-x/track/current', { cache: 'no-store' });
       if (!res.ok) throw new Error('RadioKing unavailable');
       var data = await res.json();
-
       coverImg.src = data.cover || 'https://i.imgur.com/QPevqGi.png';
-      info.textContent = '';
-
-      var artist = document.createElement('div');
-      artist.textContent = data.artist || 'Prodigal Sun Radio';
-      var title = document.createElement('div');
-      title.textContent = data.title || 'Live';
-      info.append(artist, title);
+      trackEl.textContent = data.title || 'Live';
+      if (!live) artistEl.textContent = data.artist || 'Prodigal Sun Radio';
     } catch (e) {
-      info.textContent = 'Prodigal Sun Radio — Live';
+      trackEl.textContent = 'Live';
     }
   }
 
