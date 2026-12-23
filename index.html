@@ -544,11 +544,24 @@ function drawContained(ctx, img, x, y, w, h) {
   ctx.drawImage(img, x + (w - img.width * scale) / 2, y + (h - img.height * scale) / 2, img.width * scale, img.height * scale);
 }
 function drawCover(ctx, img, x, y, size) {
-  ctx.save(); roundRect(ctx, x, y, size, size, 42); ctx.clip();
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, size, size);
+  ctx.clip();
+
   const scale = Math.max(size / img.width, size / img.height);
-  ctx.drawImage(img, x + (size - img.width * scale) / 2, y + (size - img.height * scale) / 2, img.width * scale, img.height * scale);
-  ctx.restore(); ctx.save(); roundRect(ctx, x, y, size, size, 42);
-  ctx.strokeStyle = "rgba(0,194,255,0.75)"; ctx.lineWidth = 8; ctx.stroke(); ctx.restore();
+  ctx.drawImage(
+    img,
+    x + (size - img.width * scale) / 2,
+    y + (size - img.height * scale) / 2,
+    img.width * scale,
+    img.height * scale
+  );
+
+  ctx.restore();
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 5;
+  ctx.strokeRect(x, y, size, size);
 }
 function proxiedImage(url) { if (!url) return url; return "https://images.weserv.nl/?url=" + encodeURIComponent(url.replace(/^https?:\/\//, "")) + "&n=-1"; }
 function loadStoryImage(src) {
@@ -562,15 +575,12 @@ function loadStoryImage(src) {
   });
 }
 function paintBackdrop(ctx, W, H) {
-  const bg = ctx.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, "#05050a"); bg.addColorStop(0.45, "#071428"); bg.addColorStop(1, "#1a0530");
-  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-  const glow1 = ctx.createRadialGradient(180, 160, 20, 180, 160, 520);
-  glow1.addColorStop(0, "rgba(0,194,255,0.38)"); glow1.addColorStop(1, "rgba(0,194,255,0)");
-  ctx.fillStyle = glow1; ctx.fillRect(0, 0, W, H);
-  const glow2 = ctx.createRadialGradient(W - 160, H - 220, 20, W - 160, H - 220, 560);
-  glow2.addColorStop(0, "rgba(255,0,204,0.22)"); glow2.addColorStop(1, "rgba(255,0,204,0)");
-  ctx.fillStyle = glow2; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#000000";
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.strokeStyle = "rgba(255,255,255,0.35)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(34, 34, W - 68, H - 68);
 }
 async function buildShareImages() {
   try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
@@ -579,41 +589,169 @@ async function buildShareImages() {
   const hostName = live && live.Host ? live.Host : (detectedDJ ? detectedDJ.name : lastArtist);
   const coverSrc = (live && live.Photo) ? live.Photo : (lastApiCover || DEFAULT_COVER);
   const [coverImg, logoImg] = await Promise.all([loadStoryImage(coverSrc), loadStoryImage(STATION_LOGO)]);
-  const story = document.createElement("canvas"); story.width = 1080; story.height = 1920;
-  const s = story.getContext("2d"); paintBackdrop(s, 1080, 1920);
-  s.fillStyle = "rgba(255,0,60,0.95)"; s.beginPath(); s.arc(92, 98, 16, 0, Math.PI * 2); s.fill();
-  s.font = "800 36px Orbitron, sans-serif"; s.fillStyle = "rgba(255,255,255,0.86)";
-  s.fillText("PSR LIVE", 126, 110); s.textAlign = "right"; s.fillText("24/7", 1016, 110); s.textAlign = "left";
-  if (logoImg) drawContained(s, logoImg, 80, 150, 920, 200);
-  else { s.textAlign = "center"; s.font = "900 58px Orbitron, sans-serif"; s.fillStyle = "#00c2ff"; s.fillText("PRODIGAL SUN RADIO", 540, 270); s.textAlign = "left"; }
-  const artSize = 560; const artX = (1080 - artSize) / 2; const artY = 370;
-  if (coverImg) drawCover(s, coverImg, artX, artY, artSize);
-  else { s.fillStyle = "#0a0a12"; roundRect(s, artX, artY, artSize, artSize, 42); s.fill(); }
-  s.textAlign = "center"; s.font = "800 36px Orbitron, sans-serif"; s.fillStyle = "#00c2ff";
-  s.fillText(live ? "NOW ON AIR" : "NOW PLAYING", 540, 1000);
-  s.font = "800 64px Orbitron, sans-serif"; s.fillStyle = "#ffffff";
-  const showLines = wrapText(s, showName, 960); showLines.forEach((line, i) => s.fillText(line, 540, 1080 + i * 74));
-  s.font = "700 38px Orbitron, sans-serif"; s.fillStyle = "rgba(255,255,255,0.86)";
-  s.fillText("Hosted by " + hostName, 540, 1080 + showLines.length * 74 + 18);
-  s.font = "700 34px Orbitron, sans-serif"; s.fillStyle = "#00c2ff";
-  const trackLines = wrapText(s, lastArtist + "  ·  " + lastTitle, 960); trackLines.forEach((line, i) => s.fillText(line, 540, 1380 + i * 46));
-  s.font = "800 32px Orbitron, sans-serif"; s.fillStyle = "rgba(255,255,255,0.82)"; s.fillText("WHERE THE MIX NEVER SLEEPS", 540, 1640);
-  s.font = "800 38px Orbitron, sans-serif"; s.fillStyle = "#00c2ff"; s.fillText("prodigalsunradio.com", 540, 1710);
-  s.font = "700 28px Orbitron, sans-serif"; s.fillStyle = "rgba(255,255,255,0.55)"; s.fillText("House  ·  Dance  ·  Reggae", 540, 1780);
-  const square = document.createElement("canvas"); square.width = 1080; square.height = 1080;
-  const q = square.getContext("2d"); paintBackdrop(q, 1080, 1080);
-  q.fillStyle = "rgba(255,0,60,0.95)"; q.beginPath(); q.arc(80, 78, 14, 0, Math.PI * 2); q.fill();
-  q.font = "800 32px Orbitron, sans-serif"; q.fillStyle = "rgba(255,255,255,0.86)";
-  q.fillText("PSR LIVE", 110, 88); q.textAlign = "right"; q.fillText("24/7", 1010, 88); q.textAlign = "center";
-  if (logoImg) drawContained(q, logoImg, 240, 110, 600, 130);
-  const sqArt = 430; const sqX = (1080 - sqArt) / 2;
-  if (coverImg) drawCover(q, coverImg, sqX, 250, sqArt);
-  q.font = "800 30px Orbitron, sans-serif"; q.fillStyle = "#00c2ff"; q.fillText(live ? "NOW ON AIR" : "NOW PLAYING", 540, 730);
-  q.font = "800 46px Orbitron, sans-serif"; q.fillStyle = "#fff";
-  const sqShow = wrapText(q, showName, 980); sqShow.forEach((line, i) => q.fillText(line, 540, 790 + i * 54));
-  q.font = "700 30px Orbitron, sans-serif"; q.fillStyle = "rgba(255,255,255,0.86)";
-  q.fillText("Hosted by " + hostName, 540, 790 + sqShow.length * 54 + 8);
-  q.font = "800 28px Orbitron, sans-serif"; q.fillStyle = "#00c2ff"; q.fillText("prodigalsunradio.com", 540, 1010);
+  const story = document.createElement("canvas");
+story.width = 1080;
+story.height = 1920;
+
+const s = story.getContext("2d");
+paintBackdrop(s, 1080, 1920);
+
+s.fillStyle = "#ffffff";
+s.font = "800 34px Orbitron, sans-serif";
+s.textAlign = "left";
+s.fillText("PSR LIVE", 70, 105);
+s.textAlign = "right";
+s.fillText("24/7", 1010, 105);
+
+s.strokeStyle = "#ffffff";
+s.lineWidth = 3;
+s.beginPath();
+s.arc(540, 255, 117, 0, Math.PI * 2);
+s.stroke();
+
+s.lineWidth = 7;
+s.beginPath();
+s.arc(540, 255, 105, 0, Math.PI * 2);
+s.stroke();
+
+s.fillStyle = "#ffffff";
+s.font = "900 65px Orbitron, sans-serif";
+s.textAlign = "center";
+s.textBaseline = "middle";
+s.fillText("PSR", 540, 258);
+s.textBaseline = "alphabetic";
+
+s.font = "900 56px Orbitron, sans-serif";
+s.fillText("PRODIGAL SUN RADIO", 540, 460);
+
+s.font = "700 27px Orbitron, sans-serif";
+s.fillStyle = "rgba(255,255,255,0.75)";
+s.fillText("WHERE THE MIX NEVER SLEEPS", 540, 512);
+
+const artSize = 560;
+const artX = (1080 - artSize) / 2;
+const artY = 560;
+
+if (coverImg) {
+  drawCover(s, coverImg, artX, artY, artSize);
+} else {
+  s.fillStyle = "#0a0a0a";
+  s.fillRect(artX, artY, artSize, artSize);
+  s.strokeStyle = "#ffffff";
+  s.lineWidth = 5;
+  s.strokeRect(artX, artY, artSize, artSize);
+  s.fillStyle = "#ffffff";
+  s.font = "900 76px Orbitron, sans-serif";
+  s.fillText("PSR", 540, artY + 300);
+}
+
+s.fillStyle = "#ffffff";
+s.font = "800 34px Orbitron, sans-serif";
+s.fillText(live ? "NOW ON AIR" : "NOW PLAYING", 540, 1215);
+
+s.font = "900 62px Orbitron, sans-serif";
+const showLines = wrapText(s, showName, 920).slice(0, 3);
+let storyY = 1295;
+
+showLines.forEach((line) => {
+  s.fillText(line, 540, storyY);
+  storyY += 76;
+});
+
+s.font = "600 36px Orbitron, sans-serif";
+s.fillStyle = "rgba(255,255,255,0.88)";
+s.fillText("Hosted by " + hostName, 540, storyY + 18);
+
+s.font = "600 34px Orbitron, sans-serif";
+s.fillStyle = "#ffffff";
+const trackLines = wrapText(
+  s,
+  lastArtist + " | " + lastTitle,
+  900
+).slice(0, 2);
+
+let trackY = storyY + 105;
+trackLines.forEach((line) => {
+  s.fillText(line, 540, trackY);
+  trackY += 46;
+});
+
+s.font = "700 29px Orbitron, sans-serif";
+s.fillStyle = "rgba(255,255,255,0.75)";
+s.fillText("HOUSE | DANCE | REGGAE", 540, 1735);
+
+s.font = "900 42px Orbitron, sans-serif";
+s.fillStyle = "#ffffff";
+s.fillText("prodigalsunradio.com", 540, 1810);
+s.textAlign = "left";
+  const square = document.createElement("canvas");
+square.width = 1080;
+square.height = 1080;
+
+const q = square.getContext("2d");
+paintBackdrop(q, 1080, 1080);
+
+q.fillStyle = "#ffffff";
+q.font = "800 30px Orbitron, sans-serif";
+q.textAlign = "left";
+q.fillText("PSR LIVE", 62, 92);
+q.textAlign = "right";
+q.fillText("24/7", 1018, 92);
+
+q.strokeStyle = "#ffffff";
+q.lineWidth = 3;
+q.beginPath();
+q.arc(540, 190, 90, 0, Math.PI * 2);
+q.stroke();
+
+q.lineWidth = 6;
+q.beginPath();
+q.arc(540, 190, 78, 0, Math.PI * 2);
+q.stroke();
+
+q.fillStyle = "#ffffff";
+q.font = "900 48px Orbitron, sans-serif";
+q.textAlign = "center";
+q.textBaseline = "middle";
+q.fillText("PSR", 540, 193);
+q.textBaseline = "alphabetic";
+
+q.font = "900 46px Orbitron, sans-serif";
+q.fillText("PRODIGAL SUN RADIO", 540, 345);
+
+const sqArt = 420;
+const sqX = (1080 - sqArt) / 2;
+const sqY = 385;
+
+if (coverImg) {
+  drawCover(q, coverImg, sqX, sqY, sqArt);
+} else {
+  q.fillStyle = "#0a0a0a";
+  q.fillRect(sqX, sqY, sqArt, sqArt);
+  q.strokeStyle = "#ffffff";
+  q.lineWidth = 5;
+  q.strokeRect(sqX, sqY, sqArt, sqArt);
+  q.fillStyle = "#ffffff";
+  q.font = "900 64px Orbitron, sans-serif";
+  q.fillText("PSR", 540, sqY + 235);
+}
+
+q.fillStyle = "#ffffff";
+q.font = "800 29px Orbitron, sans-serif";
+q.fillText(live ? "NOW ON AIR" : "NOW PLAYING", 540, 875);
+
+q.font = "900 42px Orbitron, sans-serif";
+const sqShow = wrapText(q, showName, 920).slice(0, 2);
+let squareY = 930;
+
+sqShow.forEach((line) => {
+  q.fillText(line, 540, squareY);
+  squareY += 52;
+});
+
+q.font = "900 34px Orbitron, sans-serif";
+q.fillText("prodigalsunradio.com", 540, 1035);
+q.textAlign = "left";
   storyCanvas = story; squareCanvas = square; return story;
 }
 function canvasToBlob(canvas, type, quality) { return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob), type, quality)); }
